@@ -20,14 +20,9 @@ Install-Module -Name PSWindowsUpdate -Force -Confirm:$false -SkipPublisherCheck
 Import-Module PSWindowsUpdate
 Get-WindowsUpdate -AcceptAll -Install -IgnoreReboot
 
-# Install Lenovo System & Driver Updates
-Write-Host "Installing Lenovo System/Driver Updates..." -ForegroundColor Cyan
-Install-Module -Name LSUClient -Force -Confirm:$false -SkipPublisherCheck
-Import-Module LSUClient
-$LenovoUpdates = Get-LSUpdate
-if ($LenovoUpdates) {
-    Install-LSUpdate -Package $LenovoUpdates -NoReboot
-}
+# Reset Execution Policy
+Write-Host "Resetting Execution Policy to Default..." -ForegroundColor Cyan
+Set-ExecutionPolicy -ExecutionPolicy Default -Force
 
 # Reboot System
 Write-Host "All steps complete. Restarting computer..." -ForegroundColor Green
