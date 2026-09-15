@@ -20,6 +20,26 @@ Install-Module -Name PSWindowsUpdate -Force -Confirm:$false -SkipPublisherCheck
 Import-Module PSWindowsUpdate
 Get-WindowsUpdate -AcceptAll -Install -IgnoreReboot
 
+# Configure Default Browser to Google Chrome
+Write-Host "Configuring Google Chrome as default browser..." -ForegroundColor Cyan
+$appAssocPath = "$env:ProgramData\DefaultAppAssoc.xml"
+$xmlContent = @"
+<?xml version="1.0" encoding="UTF-8"?>
+<DefaultAssociations>
+  <Association Identifier=".htm" ProgId="ChromeHTML" ApplicationName="Google Chrome" />
+  <Association Identifier=".html" ProgId="ChromeHTML" ApplicationName="Google Chrome" />
+  <Association Identifier="http" ProgId="ChromeHTML" ApplicationName="Google Chrome" />
+  <Association Identifier="https" ProgId="ChromeHTML" ApplicationName="Google Chrome" />
+</DefaultAssociations>
+"@
+Set-Content -Path $appAssocPath -Value $xmlContent -Encoding UTF8
+
+$policyKey = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System"
+if (-not (Test-Path $policyKey)) {
+    New-Item -Path $policyKey -Force | Out-Null
+}
+Set-ItemProperty -Path $policyKey -Name "DefaultAssociationsConfiguration" -Value $appAssocPath -Type String
+
 # Reset Execution Policy
 Write-Host "Resetting Execution Policy to Default..." -ForegroundColor Cyan
 Set-ExecutionPolicy -ExecutionPolicy Default -Force
