@@ -1,6 +1,3 @@
-$apiKey  = "7eb79e1ba61de4dee4b1d17337039052512ee5ae"
-$groupId = "Staging-Windows"
-
 # Accounts to ignore (add any local/admin usernames used for staging)
 $excludedUsers = @("superadmin1", "superadmin")
 
@@ -26,10 +23,3 @@ if ($newName.Length -gt 15) { $newName = $newName.Substring(0, 15) }
 
 # 3. Rename device
 Rename-Computer -NewName $newName -Force
-
-# 4. Remove from JumpCloud Staging Group (Unbinds this script permanently)
-$systemId = (Get-Content "$env:ProgramData\JumpCloud\agent.json" -Raw | ConvertFrom-Json).systemId
-$headers  = @{ "x-api-key" = $apiKey; "Content-Type" = "application/json" }
-$body     = @{ op = "remove"; type = "system"; id = $systemId } | ConvertTo-Json
-
-Invoke-RestMethod -Uri "https://console.jumpcloud.com/api/v2/systemgroups/$groupId/members" -Method Post -Headers $headers -Body $body
