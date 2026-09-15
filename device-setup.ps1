@@ -8,6 +8,7 @@ Invoke-RestMethod -Uri 'https://raw.githubusercontent.com/TheJumpCloud/support/m
 Remove-Item -Path $JCInstallerScript -Force -ErrorAction SilentlyContinue
 
 # Rename the laptop
+Write-Host "Renaming device..." -ForegroundColor Cyan
 $serial  = (Get-CimInstance Win32_Bios).SerialNumber -replace '[^a-zA-Z0-9]', ''
 $newName = "STG-$serial".ToUpper()
 if ($newName.Length -gt 15) { $newName = $newName.Substring(0, 15) }
