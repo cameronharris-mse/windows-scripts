@@ -13,13 +13,6 @@ $newName = "STG-$serial".ToUpper()
 if ($newName.Length -gt 15) { $newName = $newName.Substring(0, 15) }
 Rename-Computer -NewName $newName -Force
 
-# Install Windows Updates
-Write-Host "Installing Windows Updates..." -ForegroundColor Cyan
-Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.208 -Force -ErrorAction SilentlyContinue
-Install-Module -Name PSWindowsUpdate -Force -Confirm:$false -SkipPublisherCheck
-Import-Module PSWindowsUpdate
-Get-WindowsUpdate -AcceptAll -Install -IgnoreReboot
-
 # Configure Default Browser to Google Chrome
 Write-Host "Configuring Google Chrome as default browser..." -ForegroundColor Cyan
 $appAssocPath = "$env:ProgramData\DefaultAppAssoc.xml"
@@ -39,6 +32,13 @@ if (-not (Test-Path $policyKey)) {
     New-Item -Path $policyKey -Force | Out-Null
 }
 Set-ItemProperty -Path $policyKey -Name "DefaultAssociationsConfiguration" -Value $appAssocPath -Type String
+
+# Install Windows Updates
+Write-Host "Installing Windows Updates..." -ForegroundColor Cyan
+Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.208 -Force -ErrorAction SilentlyContinue
+Install-Module -Name PSWindowsUpdate -Force -Confirm:$false -SkipPublisherCheck
+Import-Module PSWindowsUpdate
+Get-WindowsUpdate -AcceptAll -Install -IgnoreReboot
 
 # Reset Execution Policy
 Write-Host "Resetting Execution Policy to Default..." -ForegroundColor Cyan
