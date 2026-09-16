@@ -14,26 +14,6 @@ $newName = "STG-$serial".ToUpper()
 if ($newName.Length -gt 15) { $newName = $newName.Substring(0, 15) }
 Rename-Computer -NewName $newName -Force
 
-# Configure Default Browser to Google Chrome
-Write-Host "Configuring Google Chrome as default browser..." -ForegroundColor Cyan
-$appAssocPath = "$env:ProgramData\DefaultAppAssoc.xml"
-$xmlContent = @"
-<?xml version="1.0" encoding="UTF-8"?>
-<DefaultAssociations>
-  <Association Identifier=".htm" ProgId="ChromeHTML" ApplicationName="Google Chrome" />
-  <Association Identifier=".html" ProgId="ChromeHTML" ApplicationName="Google Chrome" />
-  <Association Identifier="http" ProgId="ChromeHTML" ApplicationName="Google Chrome" />
-  <Association Identifier="https" ProgId="ChromeHTML" ApplicationName="Google Chrome" />
-</DefaultAssociations>
-"@
-Set-Content -Path $appAssocPath -Value $xmlContent -Encoding UTF8
-
-$policyKey = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System"
-if (-not (Test-Path $policyKey)) {
-    New-Item -Path $policyKey -Force | Out-Null
-}
-Set-ItemProperty -Path $policyKey -Name "DefaultAssociationsConfiguration" -Value $appAssocPath -Type String
-
 # Install Windows Updates
 Write-Host "Installing Windows Updates..." -ForegroundColor Cyan
 Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.208 -Force -ErrorAction SilentlyContinue
