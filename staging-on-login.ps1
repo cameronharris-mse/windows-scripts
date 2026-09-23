@@ -33,3 +33,9 @@ if ($newName.Length -gt 15) { $newName = $newName.Substring(0, 15) }
 # 4. Rename device
 Write-Output "Renaming device from '$activeName' to '$newName'..."
 Rename-Computer -NewName $newName -Force
+
+Write-Output "Setting Google Chrome as default browser..."
+dism /online /Import-DefaultAppAssociations:C:\Windows\Temp\AppAssoc.xml
+
+# Force reboot
+Restart-Computer -Force
