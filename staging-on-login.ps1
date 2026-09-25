@@ -1,11 +1,42 @@
 # Accounts to ignore (add any local/admin usernames used for staging)
 $excludedUsers = @("superadmin1", "superadmin")
 
-# 1. Get logged-in user
-$user = (Get-CimInstance Win32_ComputerSystem).UserName.Split('\')[-1].ToLower()
+# 1. Wait for logged-in user session to initialize (up to 60 seconds)
+$timeoutSeconds = 60
+$elapsed = 0
+$user = $null
+
+Write-Output "Waiting for user desktop session to initialize..."
+
+while ($elapsed -lt $timeoutSeconds) {
+    # Check WMI ComputerSystem
+    $rawUser = (Get-CimInstance Win32_ComputerSystem).UserName
+    if (-not [string]::IsNullOrWhiteSpace($rawUser)) {
+        $user = $rawUser.Split('\')[-1].ToLower()
+        break
+    }
+
+    # Fallback check for active explorer.exe desktop shell
+    $explorer = Get-CimInstance Win32_Process -Filter "Name = 'explorer.exe'" | Select-Object -First 1
+    if ($explorer) {
+        $owner = Invoke-CimMethod -InputObject $explorer -MethodName GetOwner
+        if ($owner.User) {
+            $user = $owner.User.ToLower()
+            break
+        }
+    }
+
+    Start-Sleep -Seconds 3
+    $elapsed += 3
+}
+
+if ([string]::IsNullOrWhiteSpace($user)) {
+    Write-Output "Timed out waiting for active user logon after $timeoutSeconds seconds. Skipping execution."
+    exit 0
+}
 
 # Skip if account is in the exclude list
-if ([string]::IsNullOrWhiteSpace($user) -or $excludedUsers -contains $user) {
+if ($excludedUsers -contains $user) {
     Write-Output "Admin/Staging login detected ($user). Skipping execution."
     exit 0
 }
@@ -31,7 +62,7 @@ $newName = "MSE-$($parts[0][0])$($parts[1])".ToUpper()
 if ($newName.Length -gt 15) { $newName = $newName.Substring(0, 15) }
 
 # 4. Rename device
-Write-Output "Renaming device from '$activeName' to '$newName'..."
+Write-Output "Renaming device from '$activeName' to '$newName' for user '$user'..."
 Rename-Computer -NewName $newName -Force
 
 Write-Output "Setting Google Chrome as default browser..."
