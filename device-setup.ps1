@@ -1,3 +1,9 @@
+# --- Self-Elevate to Administrator ---
+if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs
+    exit
+}
+
 # Install JumpCloud Agent
 $ConnectKey = "7eb79e1ba61de4dee4b1d17337039052512ee5ae"
 
