@@ -31,6 +31,10 @@ Get-WindowsUpdate -AcceptAll -Install -IgnoreReboot
 Write-Host "Resetting Execution Policy to Default..." -ForegroundColor Cyan
 Set-ExecutionPolicy -ExecutionPolicy Default -Force
 
+# Delete the script
+Write-Host "Deleting script"
+Remove-Item -Path $PSCommandPath -Force -ErrorAction SilentlyContinue
+
 # Reboot System
 Write-Host "All steps complete. Restarting computer..." -ForegroundColor Green
 Restart-Computer -Force
